@@ -1,0 +1,13 @@
+sunshine-hwdetect: hardware detection and driver setup for Sunshine OS. GPL-3.0-or-later (see LICENSE).
+
+Adapted from GPL-3.0 projects; their copyright stays with their authors:
+- CachyOS chwd (https://github.com/CachyOS/chwd, commit 90ece32): data/ids/*.ids copied unchanged; Broadcom device list,
+  Intel video runtime selection, NVIDIA generation split and the kernel-module-per-kernel rule in data/profiles.toml.
+- Garuda Linux garuda-hardware-tool and garuda-hardware-profiles (https://gitlab.com/garuda-linux/pkgbuilds, commit 2494b89):
+  NVIDIA modeset and power management settings, VM guest sets, free/non-free choice. Garuda's tool itself replaces Manjaro mhwd.
+- EndeavourOS nvidia-inst and eos-hwtool (https://github.com/endeavouros-team/PKGBUILDS, commit 93bf0f6): GPU family split, --free choice.
+- Manjaro mhwd / mhwd-db (https://github.com/manjaro/mhwd): the profile model (match by class, vendor and device id); no code or data copied.
+No code of these projects is included besides the id lists; the engine was written for Sunshine OS.
+
+Commands: sunshine-hwdetect detect | plan [--json] [--free] | apply [--yes] [--gpu] [--hook] [--quiet] [--dry-run] [--free]
+Tests:    python3 -m unittest -q tests/test_hwdetect.py ; tests/check-packages.sh (container: every named package exists)

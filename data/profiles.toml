@@ -1,0 +1,225 @@
+# Sunshine OS hardware profiles. SPDX-License-Identifier: GPL-3.0-or-later
+# Device knowledge adapted from CachyOS chwd, garuda-hardware-tool / garuda-hardware-profiles and EndeavourOS nvidia-inst (see NOTICE).
+#
+# when:      every key must match. gpu = "intel"|"amd"|"other" (a display device of that vendor), nvidia = "open"|"580"|"nouveau",
+#            cpu = CPUID vendor, virt = list of systemd-detect-virt values, physical = true (not a VM), laptop, hybrid (booleans),
+#            pci = {class = "02", vendor = ["14e4"], ids = ["4331"]}, pci_ids = "file" (device id list for that vendor/class),
+#            usb_ids = "file" (vendor:device list), bluetooth = true, no_gpu = true, not_installed = [packages]
+# packages:  "a|b" takes the first one the enabled repositories have. {kmod} expands to the kernel module packages of kernel_module.
+# kind:      "safe" (userspace, installed after one question) or "driver" (replaces a kernel driver: asked separately)
+
+[[profile]]
+id = "cpu-intel"
+why = "Intel processor: microcode (security and stability fixes)"
+when = { cpu = "GenuineIntel", physical = true }
+packages = ["intel-ucode"]
+initramfs = true
+
+[[profile]]
+id = "cpu-amd"
+why = "AMD processor: microcode (security and stability fixes)"
+when = { cpu = "AuthenticAMD", physical = true }
+packages = ["amd-ucode"]
+initramfs = true
+
+[[profile]]
+id = "gpu-intel"
+why = "Intel graphics: OpenGL, Vulkan"
+when = { gpu = "intel", physical = true }
+packages = ["mesa", "vulkan-intel", "vulkan-icd-loader", "gst-plugin-va", "linux-firmware-intel"]
+lib32 = ["lib32-mesa", "lib32-vulkan-intel", "lib32-vulkan-icd-loader"]
+
+[[profile]]
+id = "vaapi-intel-old"
+why = "video decoding for this older Intel graphics generation"
+when = { gpu = "intel", physical = true, pci_ids = "intel-vaapi.ids", pci = { class = "03", vendor = ["8086"] } }
+packages = ["libva-intel-driver"]
+
+[[profile]]
+id = "vaapi-intel"
+why = "video decoding for Intel graphics (Broadwell and newer)"
+when = { gpu = "intel", physical = true, not_pci_ids = "intel-vaapi.ids", pci = { class = "03", vendor = ["8086"] } }
+packages = ["intel-media-driver"]
+
+[[profile]]
+id = "qsv-intel-msdk"
+why = "Quick Sync video runtime for this Intel generation"
+when = { gpu = "intel", physical = true, pci_ids = "intel-media-sdk.ids", pci = { class = "03", vendor = ["8086"] } }
+packages = ["intel-media-sdk"]
+
+[[profile]]
+id = "qsv-intel-vpl"
+why = "Quick Sync video runtime for current Intel graphics"
+when = { gpu = "intel", physical = true, not_pci_ids = ["intel-media-sdk.ids", "intel-vaapi.ids"], pci = { class = "03", vendor = ["8086"] } }
+packages = ["vpl-gpu-rt"]
+
+[[profile]]
+id = "gpu-amd"
+why = "AMD graphics: OpenGL, Vulkan, video decoding"
+when = { gpu = "amd", physical = true }
+packages = ["mesa", "vulkan-radeon", "vulkan-icd-loader", "gst-plugin-va", "linux-firmware-amdgpu", "linux-firmware-radeon"]
+lib32 = ["lib32-mesa", "lib32-vulkan-radeon", "lib32-vulkan-icd-loader"]
+
+[[profile]]
+id = "gpu-nvidia-open"
+kind = "driver"
+why = "NVIDIA Turing or newer: NVIDIA's driver with the open kernel modules"
+when = { nvidia = "open", physical = true }
+kernel_module = { prebuilt = { linux = "nvidia-open", linux-lts = "nvidia-open-lts" }, suffix = "nvidia-open", dkms = "nvidia-open-dkms", module = "nvidia" }
+packages = ["{kmod}", "nvidia-utils", "nvidia-settings", "egl-wayland", "libva-nvidia-driver", "opencl-nvidia", "vulkan-icd-loader"]
+lib32 = ["lib32-nvidia-utils", "lib32-opencl-nvidia", "lib32-vulkan-icd-loader"]
+services = ["nvidia-suspend.service", "nvidia-resume.service", "nvidia-hibernate.service"]
+initramfs = true
+files = { "/etc/modprobe.d/sunshine-nvidia.conf" = "options nvidia_drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n", "/etc/mkinitcpio.conf.d/sunshine-nvidia.conf" = "MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)\n" }
+
+[[profile]]
+id = "gpu-nvidia-580xx"
+kind = "driver"
+why = "NVIDIA Maxwell, Pascal or Volta: the 580xx legacy driver (from Chaotic-AUR)"
+when = { nvidia = "580", physical = true }
+kernel_module = { prebuilt = {}, suffix = "nvidia-580xx", dkms = "nvidia-580xx-dkms", module = "nvidia" }
+packages = ["{kmod}", "nvidia-580xx-utils", "nvidia-580xx-settings", "egl-wayland", "libva-nvidia-driver", "opencl-nvidia-580xx", "vulkan-icd-loader"]
+lib32 = ["lib32-nvidia-580xx-utils", "lib32-opencl-nvidia-580xx", "lib32-vulkan-icd-loader"]
+services = ["nvidia-suspend.service", "nvidia-resume.service", "nvidia-hibernate.service"]
+initramfs = true
+files = { "/etc/modprobe.d/sunshine-nvidia.conf" = "options nvidia_drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n", "/etc/mkinitcpio.conf.d/sunshine-nvidia.conf" = "MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)\n" }
+
+[[profile]]
+id = "gpu-nvidia-nouveau"
+why = "older NVIDIA card (or free drivers chosen): the open driver with Mesa's NVK Vulkan"
+when = { nvidia = "nouveau", physical = true }
+packages = ["mesa", "vulkan-nouveau", "vulkan-icd-loader", "linux-firmware-nvidia"]
+lib32 = ["lib32-mesa", "lib32-vulkan-nouveau", "lib32-vulkan-icd-loader"]
+
+[[profile]]
+id = "hybrid-nvidia"
+why = "laptop with two graphics chips: prime-run starts a program on the NVIDIA card"
+when = { hybrid = true, nvidia_driver = true }
+packages = ["nvidia-prime", "switcheroo-control"]
+services = ["switcheroo-control.service"]
+requires = "driver"
+
+[[profile]]
+id = "hybrid-nvidia-turing"
+why = "Turing laptop: let the NVIDIA card power down when idle"
+when = { hybrid = true, laptop = true, nvidia_driver = true, nvidia_family = "TU" }
+files = { "/etc/modprobe.d/sunshine-nvidia-pm.conf" = "options nvidia NVreg_DynamicPowerManagement=0x02\n" }
+requires = "driver"
+
+[[profile]]
+id = "gpu-generic"
+why = "unknown graphics: Mesa with software Vulkan as a fallback"
+when = { gpu = "other", physical = true }
+packages = ["mesa", "vulkan-swrast", "vulkan-icd-loader"]
+lib32 = ["lib32-mesa", "lib32-vulkan-swrast"]
+
+[[profile]]
+id = "vm-virtualbox"
+why = "VirtualBox guest tools and software Vulkan"
+when = { virt = ["oracle"] }
+packages = ["virtualbox-guest-utils", "mesa", "vulkan-swrast"]
+services = ["vboxservice.service"]
+
+[[profile]]
+id = "vm-vmware"
+why = "VMware guest tools and software Vulkan"
+when = { virt = ["vmware"] }
+packages = ["open-vm-tools", "mesa", "vulkan-swrast"]
+services = ["vmtoolsd.service"]
+
+[[profile]]
+id = "vm-qemu"
+why = "QEMU/KVM guest agent, clipboard and VirGL Vulkan"
+when = { virt = ["kvm", "qemu"] }
+packages = ["qemu-guest-agent", "spice-vdagent", "mesa", "vulkan-virtio", "vulkan-swrast"]
+
+[[profile]]
+id = "vm-hyperv"
+why = "Hyper-V guest daemons"
+when = { virt = ["microsoft"] }
+packages = ["hyperv", "mesa", "vulkan-swrast"]
+services = ["hv_kvp_daemon.service", "hv_vss_daemon.service"]
+
+[[profile]]
+id = "wifi-broadcom-sta"
+why = "Broadcom Wi-Fi chip that needs the Broadcom driver"
+when = { physical = true, pci = { class = "02", vendor = ["14e4"], ids = ["4311", "4312", "4315", "4727", "4328", "4329", "432a", "432b", "432c", "432d", "0576", "4353", "4357", "4358", "4359", "4365", "4331", "43b1", "43a0", "4360"] } }
+kernel_module = { prebuilt = {}, dkms = "broadcom-wl-dkms", module = "wl" }
+packages = ["{kmod}", "linux-firmware-broadcom"]
+
+[[profile]]
+id = "net-broadcom"
+why = "Broadcom network chip: firmware"
+when = { physical = true, pci = { class = "02", vendor = ["14e4"] } }
+packages = ["linux-firmware-broadcom"]
+
+[[profile]]
+id = "net-realtek"
+why = "Realtek network chip: firmware"
+when = { physical = true, pci = { class = "02", vendor = ["10ec"] } }
+packages = ["linux-firmware-realtek"]
+
+[[profile]]
+id = "net-mediatek"
+why = "MediaTek network chip: firmware"
+when = { physical = true, pci = { class = "02", vendor = ["14c3"] } }
+packages = ["linux-firmware-mediatek"]
+
+[[profile]]
+id = "net-atheros"
+why = "Qualcomm Atheros network chip: firmware"
+when = { physical = true, pci = { class = "02", vendor = ["168c", "17cb"] } }
+packages = ["linux-firmware-atheros"]
+
+[[profile]]
+id = "net-marvell"
+why = "Marvell Wi-Fi chip: firmware"
+when = { physical = true, pci = { class = "02", vendor = ["11ab", "1b4b"] } }
+packages = ["linux-firmware-marvell"]
+
+[[profile]]
+id = "net-intel"
+why = "Intel wireless chip: firmware"
+when = { physical = true, pci = { class = "0280", vendor = ["8086"] } }
+packages = ["linux-firmware-intel"]
+
+[[profile]]
+id = "bluetooth"
+why = "Bluetooth adapter"
+when = { physical = true, bluetooth = true }
+packages = ["bluez", "bluez-utils"]
+services = ["bluetooth.service"]
+
+[[profile]]
+id = "audio-intel-dsp"
+why = "Intel audio: DSP firmware"
+when = { physical = true, pci = { class = "04", vendor = ["8086"] } }
+packages = ["sof-firmware", "alsa-firmware"]
+
+[[profile]]
+id = "laptop-power"
+why = "laptop power profiles"
+when = { physical = true, laptop = true, not_installed = ["tlp", "auto-cpufreq", "tuned-ppd"] }
+packages = ["power-profiles-daemon"]
+services = ["power-profiles-daemon.service"]
+
+[[profile]]
+id = "laptop-intel-thermal"
+why = "Intel laptop: keeps it cool without throttling too early"
+when = { physical = true, laptop = true, cpu = "GenuineIntel" }
+packages = ["thermald"]
+services = ["thermald.service"]
+
+[[profile]]
+id = "fingerprint"
+why = "fingerprint reader"
+when = { physical = true, usb_ids = "fprint.ids" }
+packages = ["fprintd"]
+
+[[profile]]
+id = "network-discovery"
+why = "find printers and shares on the network (.local names)"
+when = { physical = true }
+packages = ["avahi", "nss-mdns"]
+services = ["avahi-daemon.service"]
+nsswitch_mdns = true
