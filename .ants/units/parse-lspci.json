@@ -1,0 +1,8 @@
+{
+ "id": "parse-lspci",
+ "code": "def parse_lspci(text):\n    devs = []\n\n    def last(s):\n        m = re.findall(r'\\[([0-9a-fA-F]{4})\\]', s)\n        return m[-1].lower() if m else ''\n\n    for line in text.splitlines():\n        try:\n            f = shlex.split(line)\n        except ValueError:\n            continue\n        if len(f) < 4:\n            continue\n        name = re.sub(r'\\s*\\[[0-9a-fA-F]{4}\\]\\s*$', '', f[3]).strip()\n        devs.append({\n            'slot': f[0],\n            'cls': last(f[1]),\n            'vendor': last(f[2]),\n            'did': last(f[3]),\n            'name': name,\n        })\n    return devs\n",
+ "by": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+ "tries": [
+  "openrouter:nvidia/nemotron-3.5-super-vl:free: passed"
+ ]
+}

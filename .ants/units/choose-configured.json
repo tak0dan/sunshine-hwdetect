@@ -1,0 +1,19 @@
+{
+ "id": "choose-configured",
+ "code": "def choose_configured(plan, by_id, tx, succeeded):\n    configured = []\n    for pid in plan['profiles']:\n        prof = by_id.get(pid)\n        if not prof:\n            continue\n        group = 'driver' if prof.get('kind') == 'driver' or prof.get('requires') == 'driver' else 'safe'\n        if any(i['pkg'] in succeeded for i in plan['install'] if i['profile'] == pid):\n            configured.append((prof, group))\n        elif (not prof.get('packages') and not prof.get('lib32') and not prof.get('kernel_module') and prof.get('requires') == 'driver' and tx.get('driver', {}).get('ok') and tx['driver']['after'] - tx['driver']['before']):\n            configured.append((prof, group))\n    return configured\n",
+ "by": "opencode:opencode/deepseek-v4.1-flash-free",
+ "tries": [
+  "openrouter:recursive/flint-v1.1:free: empty",
+  "openrouter:baidu/ernie-5.5-flash-preview:free: rate limited",
+  "openrouter:nvidia/nemotron-3.5-super-vl:free: rate limited",
+  "openrouter:nvidia/nemotron-3.5-lightning:free: rate limited",
+  "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free: rate limited",
+  "openrouter:~recursive/flint-latest:free: rate limited",
+  "openrouter:recursive/flint-v1.1:free: rate limited",
+  "openrouter:liquid/lfm-3-1.7b:free: rate limited",
+  "openrouter:google/gemma-4-26b-a4b-it:free: rate limited",
+  "openrouter:google/gemma-4-31b-it:free: rate limited",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: rate limited",
+  "opencode:opencode/deepseek-v4.1-flash-free: passed"
+ ]
+}

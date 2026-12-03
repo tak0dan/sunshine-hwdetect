@@ -1,0 +1,98 @@
+02:54:29 queen: planning
+03:02:05 queen: plan from opencode/deepseek-v4.1-flash-free
+03:02:05 plan: 1 file(s), 23 unit(s)
+03:02:07 swarm: 40 key(s), 10 free model(s), ollama=no
+03:02:07   ant usb-match try 1: openrouter:google/gemma-4-26b-a4b-it:free -> rate limited (0s)
+03:02:07   ant usb-match try 2: openrouter:google/gemma-4-31b-it:free -> rate limited (0s)
+03:02:11   ant usb-match try 3: openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free -> ok (3s)
+03:02:12   ant collect-facts try 1: openrouter:baidu/ernie-5.5-flash-preview:free -> ok (5s)
+03:02:12 worker: collect-facts done by openrouter:baidu/ernie-5.5-flash-preview:free
+03:02:15   ant load-id-file try 1: openrouter:nvidia/nemotron-3.5-lightning:free -> ok (8s)
+03:02:17   ant load-fprint try 1: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free -> ok (10s)
+03:02:18   ant parse-lspci try 1: openrouter:nvidia/nemotron-3.5-super-vl:free -> ok (12s)
+03:02:18 worker: parse-lspci done by openrouter:nvidia/nemotron-3.5-super-vl:free
+03:02:18 worker: load-id-file done by openrouter:nvidia/nemotron-3.5-lightning:free
+03:02:18 worker: load-fprint done by openrouter:nvidia/nemotron-3-ultra-550b-a55b:free
+03:02:21   ant block-profile try 1: openrouter:baidu/ernie-5.5-flash-preview:free -> ok (2s)
+03:02:27   ant resolve-kmod try 1: opencode:opencode/beam-free -> opencode failed (15s)
+03:02:34   ant add-install try 1: opencode:opencode/hy4-flash-free -> ok (17s)
+03:02:36   ant when-matches try 1: opencode:opencode/deepseek-v4.1-flash-free -> ok (26s)
+03:02:41   ant build-plan try 1: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free -> ok (7s)
+03:02:48   ant stale-kernel try 1: opencode:opencode/flint-40b-free -> ok (33s)
+03:02:53   ant derive try 1: openrouter:liquid/lfm-3-1.7b:free -> empty (46s)
+03:02:53   ant derive try 2: openrouter:google/gemma-4-26b-a4b-it:free -> rate limited (0s)
+03:02:54   ant derive try 3: openrouter:google/gemma-4-31b-it:free -> rate limited (0s)
+03:02:56   ant process-profile try 1: openrouter:nvidia/nemotron-3.5-super-vl:free -> ok (35s)
+03:03:08   ant resolve-kmod try 2: openrouter:nvidia/nemotron-3.5-lightning:free -> empty (42s)
+03:03:09   ant check-modules try 1: openrouter:liquid/lfm-3-1.7b:free -> empty (21s)
+03:03:18   ant resolve-kmod try 3: opencode:opencode/beam-free -> opencode failed (10s)
+03:03:28   ant nvidia-branch try 1: openrouter:~recursive/flint-latest:free -> ok (82s)
+03:03:28 worker: nvidia-branch done by openrouter:~recursive/flint-latest:free
+03:03:30   ant write-config try 1: opencode:opencode/deepseek-v4.1-flash-free -> ok (34s)
+03:03:30   ant resolve-kmod try 4: opencode:opencode/hy4-flash-free -> ok (12s)
+03:03:31   ant pci-match try 1: openrouter:recursive/flint-v1.1:free -> empty (84s)
+03:03:31   ant pci-match try 2: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free -> rate limited (0s)
+03:03:32   ant pci-match try 3: openrouter:~recursive/flint-latest:free -> rate limited (0s)
+03:03:32   ant pci-match try 4: openrouter:recursive/flint-v1.1:free -> rate limited (0s)
+03:03:32   ant pci-match try 5: openrouter:liquid/lfm-3-1.7b:free -> rate limited (0s)
+03:03:32   ant pci-match try 6: openrouter:google/gemma-4-26b-a4b-it:free -> rate limited (0s)
+03:03:33   ant pci-match try 7: openrouter:google/gemma-4-31b-it:free -> rate limited (0s)
+03:03:33   ant pci-match try 8: openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free -> rate limited (0s)
+03:03:35   ant derive try 4: openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free -> ok (41s)
+03:03:35 worker: derive done by openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+03:03:44   ant main try 1: opencode:opencode/beam-free -> opencode failed (9s)
+03:03:46   ant pci-match try 9: opencode:opencode/deepseek-v4.1-flash-free -> ok (13s)
+03:03:46 worker: pci-match done by opencode:opencode/deepseek-v4.1-flash-free
+03:03:46 worker: usb-match done by openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+03:03:46 worker: when-matches done by opencode:opencode/deepseek-v4.1-flash-free
+03:03:46 worker: resolve-kmod done by opencode:opencode/hy4-flash-free
+03:03:46 worker: stale-kernel done by opencode:opencode/flint-40b-free
+03:03:46 worker: add-install done by opencode:opencode/hy4-flash-free
+03:03:46 worker: block-profile done by openrouter:baidu/ernie-5.5-flash-preview:free
+03:03:46 worker: process-profile done by openrouter:nvidia/nemotron-3.5-super-vl:free
+03:03:46 worker: build-plan done by openrouter:nvidia/nemotron-3-ultra-550b-a55b:free
+03:03:50   ant manage-initramfs try 1: openrouter:baidu/ernie-5.5-flash-preview:free -> ok (22s)
+03:03:55   ant decide try 1: openrouter:nvidia/nemotron-3.5-super-vl:free -> ok (25s)
+03:03:58   ant run-apply try 1: openrouter:nvidia/nemotron-3.5-lightning:free -> empty (28s)
+03:04:20   ant run-apply try 2: opencode:opencode/hy4-flash-free -> ok (22s)
+03:04:27   ant install-group try 1: openrouter:~recursive/flint-latest:free -> ok (110s)
+03:04:27 worker: install-group done by openrouter:~recursive/flint-latest:free
+03:04:27   ant choose-configured try 1: openrouter:recursive/flint-v1.1:free -> empty (106s)
+03:04:28   ant choose-configured try 2: openrouter:baidu/ernie-5.5-flash-preview:free -> rate limited (0s)
+03:04:28   ant choose-configured try 3: openrouter:nvidia/nemotron-3.5-super-vl:free -> rate limited (0s)
+03:04:28   ant choose-configured try 4: openrouter:nvidia/nemotron-3.5-lightning:free -> rate limited (0s)
+03:04:28   ant choose-configured try 5: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free -> rate limited (0s)
+03:04:29   ant choose-configured try 6: openrouter:~recursive/flint-latest:free -> rate limited (0s)
+03:04:29   ant choose-configured try 7: openrouter:recursive/flint-v1.1:free -> rate limited (0s)
+03:04:29   ant choose-configured try 8: openrouter:liquid/lfm-3-1.7b:free -> rate limited (0s)
+03:04:29   ant choose-configured try 9: openrouter:google/gemma-4-26b-a4b-it:free -> rate limited (0s)
+03:04:29   ant choose-configured try 10: openrouter:google/gemma-4-31b-it:free -> rate limited (0s)
+03:04:30   ant choose-configured try 11: openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free -> rate limited (0s)
+03:04:46   ant choose-configured try 12: opencode:opencode/deepseek-v4.1-flash-free -> ok (16s)
+03:04:46 worker: choose-configured done by opencode:opencode/deepseek-v4.1-flash-free
+03:07:09   ant check-modules try 2: opencode:opencode/flint-40b-free -> opencode failed (240s)
+03:07:18   ant check-modules try 3: opencode:opencode/beam-free -> opencode failed (9s)
+03:07:44   ant main try 2: opencode:opencode/flint-40b-free -> opencode failed (240s)
+03:08:15   ant main try 3: opencode:opencode/hy4-flash-free -> ok (31s)
+03:11:18   ant check-modules try 4: opencode:opencode/flint-40b-free -> opencode failed (240s)
+03:11:19   ant check-modules try 5: openrouter:baidu/ernie-5.5-flash-preview:free -> rate limited (1s)
+03:11:19   ant check-modules try 6: openrouter:nvidia/nemotron-3.5-super-vl:free -> rate limited (0s)
+03:11:19   ant check-modules try 7: openrouter:nvidia/nemotron-3.5-lightning:free -> rate limited (0s)
+03:11:20   ant check-modules try 8: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free -> rate limited (0s)
+03:11:20   ant check-modules try 9: openrouter:~recursive/flint-latest:free -> rate limited (0s)
+03:11:20   ant check-modules try 10: openrouter:recursive/flint-v1.1:free -> rate limited (0s)
+03:11:20   ant check-modules try 11: openrouter:liquid/lfm-3-1.7b:free -> rate limited (0s)
+03:11:21   ant check-modules try 12: openrouter:google/gemma-4-26b-a4b-it:free -> rate limited (0s)
+03:11:21   ant check-modules try 13: openrouter:google/gemma-4-31b-it:free -> rate limited (0s)
+03:11:21   ant check-modules try 14: openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free -> rate limited (0s)
+03:11:42   ant check-modules try 15: opencode:opencode/deepseek-v4.1-flash-free -> ok (21s)
+03:11:42 worker: check-modules done by opencode:opencode/deepseek-v4.1-flash-free
+03:11:42 worker: write-config done by opencode:opencode/deepseek-v4.1-flash-free
+03:11:42 worker: manage-initramfs done by openrouter:baidu/ernie-5.5-flash-preview:free
+03:11:42 worker: decide done by openrouter:nvidia/nemotron-3.5-super-vl:free
+03:11:42 worker: run-apply done by opencode:opencode/hy4-flash-free
+03:11:42 worker: main done by opencode:opencode/hy4-flash-free
+03:11:59 tests: FAIL
+03:11:59 queen: repair round 1
+03:15:07 tests after round 1 (opencode/deepseek-v4.1-flash-free): pass
+03:15:07 done: {'ok': True, 'units': 23, 'filled': 23, 'missing': [], 'by': ['opencode:opencode/deepseek-v4.1-flash-free', 'opencode:opencode/flint-40b-free', 'opencode:opencode/hy4-flash-free', 'openrouter:baidu/ernie-5.5-flash-preview:free', 'openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter:nvidia/nemotron-3.5-lightning:free', 'openrouter:nvidia/nemotron-3.5-super-vl:free', 'openrouter:~recursive/flint-latest:free']}

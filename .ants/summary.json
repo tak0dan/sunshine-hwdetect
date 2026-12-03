@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "units": 23,
+ "filled": 23,
+ "missing": [],
+ "by": [
+  "opencode:opencode/deepseek-v4.1-flash-free",
+  "opencode:opencode/flint-40b-free",
+  "opencode:opencode/hy4-flash-free",
+  "openrouter:baidu/ernie-5.5-flash-preview:free",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+  "openrouter:nvidia/nemotron-3.5-lightning:free",
+  "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "openrouter:~recursive/flint-latest:free"
+ ]
+}

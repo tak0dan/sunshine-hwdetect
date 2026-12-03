@@ -1,0 +1,22 @@
+{
+ "id": "check-modules",
+ "code": "def check_modules(configured, tx):\n    failed = False\n    for prof, group in list(configured):\n        if 'kernel_module' not in prof:\n            continue\n        module = prof['kernel_module'].get('module', '')\n        good = True\n        for d in module_dirs():\n            try:\n                subprocess.run(['modinfo', '-k', os.path.basename(d), module],\n                               capture_output=True, check=True)\n            except Exception:\n                good = False\n                break\n        if good:\n            continue\n        if group == 'driver':\n            newly = tx['driver']['after'] - tx['driver']['before']\n            if newly:\n                subprocess.run(['pacman', '-R', '--noconfirm'] + sorted(newly),\n                               capture_output=True)\n            configured[:] = [(p, g) for p, g in configured\n                             if g != 'driver' and not p.get('requires_driver')]\n            print('rollback: the new driver module is missing; the driver packages were removed')\n        else:\n            configured[:] = [(p, g) for p, g in configured if p is not prof]\n            print(f'module {module} is not available; skipped configuring {prof[\"id\"]}')\n        failed = True\n    return configured, failed\n",
+ "by": "opencode:opencode/deepseek-v4.1-flash-free",
+ "tries": [
+  "openrouter:liquid/lfm-3-1.7b:free: empty",
+  "opencode:opencode/flint-40b-free: opencode failed",
+  "opencode:opencode/beam-free: opencode failed",
+  "opencode:opencode/flint-40b-free: opencode failed",
+  "openrouter:baidu/ernie-5.5-flash-preview:free: rate limited",
+  "openrouter:nvidia/nemotron-3.5-super-vl:free: rate limited",
+  "openrouter:nvidia/nemotron-3.5-lightning:free: rate limited",
+  "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free: rate limited",
+  "openrouter:~recursive/flint-latest:free: rate limited",
+  "openrouter:recursive/flint-v1.1:free: rate limited",
+  "openrouter:liquid/lfm-3-1.7b:free: rate limited",
+  "openrouter:google/gemma-4-26b-a4b-it:free: rate limited",
+  "openrouter:google/gemma-4-31b-it:free: rate limited",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: rate limited",
+  "opencode:opencode/deepseek-v4.1-flash-free: passed"
+ ]
+}

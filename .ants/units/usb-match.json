@@ -1,0 +1,10 @@
+{
+ "id": "usb-match",
+ "code": "def usb_match(lines, fname, idfiles):\n    table = idfiles.get(fname, {})\n    for line in lines:\n        m = re.search(r'ID\\s+([0-9a-fA-F]{4}):([0-9a-fA-F]{4})', line)\n        if m and m.group(2).lower() in table.get(m.group(1).lower(), set()):\n            return True\n    return False\n",
+ "by": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+ "tries": [
+  "openrouter:google/gemma-4-26b-a4b-it:free: rate limited",
+  "openrouter:google/gemma-4-31b-it:free: rate limited",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: passed"
+ ]
+}

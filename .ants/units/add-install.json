@@ -1,0 +1,8 @@
+{
+ "id": "add-install",
+ "code": "    out = state['out']\n    if name in state['seen_install'] or name in state['seen_present']:\n        return\n    if name in state['installed']:\n        state['seen_present'].add(name)\n        out['present'].append(name)\n        return\n    state['seen_install'].add(name)\n    out['install'].append({'pkg': name, 'profile': prof['id'], 'why': prof.get('why', ''), 'kind': kind})\n",
+ "by": "opencode:opencode/hy4-flash-free",
+ "tries": [
+  "opencode:opencode/hy4-flash-free: passed"
+ ]
+}

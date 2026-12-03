@@ -1,0 +1,8 @@
+{
+ "id": "decide",
+ "code": "def decide(safe, driver, opts):\n    if opts.get('yes'):\n        return safe, (driver if opts.get('gpu') else [])\n    if not (sys.stdin.isatty() and sys.stdout.isatty()):\n        return [], []\n    take_safe = input('Install these? [Y/n] ').strip().lower() != 'n'\n    take_driver = False\n    if driver:\n        take_driver = input('Also install the graphics driver? [y/N] ').strip().lower() == 'y'\n    if opts.get('hook') and not take_safe:\n        with open(root_path('var/lib/sunshine/hwdetect-declined'), 'a') as fh:\n            for item in safe:\n                pkg = item.get('pkg') if isinstance(item, dict) else item\n                fh.write(pkg + '\\n')\n    return (safe if take_safe else []), (driver if take_driver else [])\n",
+ "by": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+ "tries": [
+  "openrouter:nvidia/nemotron-3.5-super-vl:free: passed"
+ ]
+}

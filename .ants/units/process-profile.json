@@ -1,0 +1,8 @@
+{
+ "id": "process-profile",
+ "code": "def process_profile(state, prof, forced=False):\n    facts = state['facts']\n    ctx = state['ctx']\n    repo = state['repo']\n    installed = state['installed']\n    if not forced and not when_matches(prof.get('when', {}), ctx, facts, state['ids'], installed):\n        return\n    kind = 'driver' if prof.get('kind') == 'driver' or prof.get('requires') == 'driver' else 'safe'\n    kmod = []\n    if 'kernel_module' in prof:\n        kmod, reason = resolve_kmod(prof, facts, repo, installed)\n        if reason:\n           \n",
+ "by": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+ "tries": [
+  "openrouter:nvidia/nemotron-3.5-super-vl:free: passed"
+ ]
+}

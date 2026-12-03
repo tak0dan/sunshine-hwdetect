@@ -1,0 +1,8 @@
+{
+ "id": "install-group",
+ "code": "    before = set(collect_facts(fixture)['installed'])\n    if not items:\n        return False, before, before\n    cmd = ['pacman', '-S', '--needed', '--noconfirm'] + [i['pkg'] for i in items]\n    try:\n        ok = subprocess.run(cmd, capture_output=True, text=True).returncode == 0\n    except Exception:\n        ok = False\n    after = set(collect_facts(fixture)['installed'])\n    return ok, before, after\n",
+ "by": "openrouter:~recursive/flint-latest:free",
+ "tries": [
+  "openrouter:~recursive/flint-latest:free: passed"
+ ]
+}

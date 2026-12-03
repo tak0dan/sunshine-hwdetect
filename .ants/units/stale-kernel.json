@@ -1,0 +1,8 @@
+{
+ "id": "stale-kernel",
+ "code": "    if not any(p not in installed for p in kmod):\n        return None\n    for k in facts['kernels']:\n        rv = repo.get(k)\n        iv = facts['installed_ver'].get(k)\n        if rv and iv and rv != iv:\n            return 'the repositories have a newer KERNEL than this system: run sunshine-update first'\n    return None\n",
+ "by": "opencode:opencode/flint-40b-free",
+ "tries": [
+  "opencode:opencode/flint-40b-free: passed"
+ ]
+}

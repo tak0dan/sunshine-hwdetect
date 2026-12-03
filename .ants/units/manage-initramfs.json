@@ -1,0 +1,8 @@
+{
+ "id": "manage-initramfs",
+ "code": "    if not any(p.get(\"initramfs\") for p in configured):\n        return False\n    if not have_mkinitcpio:\n        note = \"mkinitcpio not found: skipped initramfs\"\n        if note not in plan[\"notes\"]:\n            plan[\"notes\"].append(note)\n        return False\n    boot_before = {}\n    for d in module_dirs():\n        try:\n            with open(os.path.join(d, \"pkgbase\")) as fh:\n                k = fh.read().strip()\n        except OSError:\n            continue\n        if k:\n            p = root_path(f\"boot/initramfs-{k}.img\")\n            boot_before[k] = os.path.exists(p) and os.path.getsize(p) > 0\n    rc = subprocess.run([\"mkinitcpio\", \"-P\"], capture_output=True).returncode\n    good = rc == 0\n    if good:\n        for k, had in boot_before.items():\n            p = root_path(f\"boot/initramfs-{k}.img\")\n            if had and (not os.path.exists(p) or os.path.getsize(p) == 0):\n                good = False\n    if good:\n        return False\n    for target, old in created_conf.items():\n        if old is None:\n            try:\n                os.remove(target)\n            except OSError:\n                pass\n        else:\n            with open(target, \"w\") as fh:\n                fh.write(old)\n    subprocess.run([\"mkinitcpio\", \"-P\"], capture_output=True)\n    print('rollback: initramfs failed; restore the snapshot \"before sunshine-hwdetect\", or boot the fallback/LTS kernel')\n    return True\n",
+ "by": "openrouter:baidu/ernie-5.5-flash-preview:free",
+ "tries": [
+  "openrouter:baidu/ernie-5.5-flash-preview:free: passed"
+ ]
+}

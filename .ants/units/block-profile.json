@@ -1,0 +1,8 @@
+{
+ "id": "block-profile",
+ "code": "    state['out']['blocked'].append({'profile': prof['id'], 'reason': reason})\n    if prof['id'] in ('gpu-nvidia-open', 'gpu-nvidia-580xx') and not any(NV_MODULE.match(p) for p in state['installed']):\n        state['fallback'][0] = True\n",
+ "by": "openrouter:baidu/ernie-5.5-flash-preview:free",
+ "tries": [
+  "openrouter:baidu/ernie-5.5-flash-preview:free: passed"
+ ]
+}

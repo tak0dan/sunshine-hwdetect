@@ -1,0 +1,16 @@
+{
+ "id": "pci-match",
+ "code": "def pci_match(devs, spec):\n    ids = [x.lower() for x in spec.get(\"ids\", [])]\n    vendors = [x.lower() for x in spec.get(\"vendor\", [])]\n    prefix = spec.get(\"class\", \"\")\n    return [d for d in devs\n            if d[\"cls\"].startswith(prefix)\n            and d[\"vendor\"] in vendors\n            and (not ids or d[\"did\"] in ids)]\n",
+ "by": "opencode:opencode/deepseek-v4.1-flash-free",
+ "tries": [
+  "openrouter:recursive/flint-v1.1:free: empty",
+  "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free: rate limited",
+  "openrouter:~recursive/flint-latest:free: rate limited",
+  "openrouter:recursive/flint-v1.1:free: rate limited",
+  "openrouter:liquid/lfm-3-1.7b:free: rate limited",
+  "openrouter:google/gemma-4-26b-a4b-it:free: rate limited",
+  "openrouter:google/gemma-4-31b-it:free: rate limited",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: rate limited",
+  "opencode:opencode/deepseek-v4.1-flash-free: passed"
+ ]
+}

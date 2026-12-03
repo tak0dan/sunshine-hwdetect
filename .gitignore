@@ -1,5 +1,2 @@
-.ants/
 __pycache__/
-*.pkg.tar.*
-pkg/
-src/
+*.pyc

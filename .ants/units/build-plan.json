@@ -1,0 +1,8 @@
+{
+ "id": "build-plan",
+ "code": "def build_plan(facts, profiles, data_dir, free=False):\n    ids = load_ids(data_dir)\n    ctx = derive(facts, ids, free)\n    out = {'install': [], 'present': [], 'missing': [], 'blocked': [], 'notes': [], 'profiles': []}\n    by_id = {p['id']: p for p in profiles}\n    state = {\n        'facts': facts,\n        'ctx': ctx,\n        'repo': facts['repo'],\n        'installed': set(facts['installed']),\n        'ids': ids,\n        'out': out,\n        'seen_install': set(),\n        'seen_present': set(),\n        'seen_missing': set(),\n        'fallback': [False],\n        'by_id': by_id\n    }\n    ordered = [p for p in profiles if p.get('requires') != 'driver'] + [p for p in profiles if p.get('requires') == 'driver']\n    for prof in ordered:\n        process_profile(state, prof)\n    if state['fallback'][0] and 'gpu-nvidia-nouveau' in by_id and 'gpu-nvidia-nouveau' not in out['profiles']:\n        process_profile(state, by_id['gpu-nvidia-nouveau'], forced=True)\n    return out\n",
+ "by": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "tries": [
+  "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free: passed"
+ ]
+}

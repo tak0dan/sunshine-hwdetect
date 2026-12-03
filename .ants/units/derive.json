@@ -1,0 +1,11 @@
+{
+ "id": "derive",
+ "code": "def derive(facts, ids, free):\n    displays = [d for d in facts.get('pci', []) if d.get('cls','').startswith('03')]\n    vendors = {d.get('vendor') for d in displays}\n    nv = [d for d in displays if d.get('vendor') == '10de']\n    gpu = 'intel' if '8086' in vendors else 'amd' if '1002' in vendors else 'nvidia' if '10de' in vendors else 'other' if displays else None\n    branches = [nvidia_branch(d, ids, free) for d in nv]\n    if free or not nv:\n        branch = 'nouveau' if (nv or free) else None\n    else:\n        if '580' in branches:\n            branch = '580'\n        elif 'open' in branches:\n            branch = 'open'\n        else:\n            branch = 'nouveau'\n    return {\n        'gpu': gpu,\n        'nvidia': branch,\n        'cpu': facts.get('cpu'),\n        'virt': facts.get('virt'),\n        'physical': facts.get('virt') in ('none', ''),\n        'laptop': facts.get('chassis') in LAPTOP_CHASSIS,\n        'hybrid': bool(nv) and ('8086' in vendors or '1002' in vendors),\n        'bluetooth': facts.get('bluetooth'),\n        'nvidia_family': 'TU' if any(d.get('name','').startswith('TU') for d in nv) else None,\n        'nvidia_driver': False,\n    }\n",
+ "by": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+ "tries": [
+  "openrouter:liquid/lfm-3-1.7b:free: empty",
+  "openrouter:google/gemma-4-26b-a4b-it:free: rate limited",
+  "openrouter:google/gemma-4-31b-it:free: rate limited",
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free: passed"
+ ]
+}

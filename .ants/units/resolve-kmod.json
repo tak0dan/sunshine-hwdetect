@@ -1,0 +1,11 @@
+{
+ "id": "resolve-kmod",
+ "code": "    km = prof['kernel_module']\n    kernels = facts['kernels']\n    if not kernels:\n        return [], 'no kernel found'\n    prebuilt = km.get('prebuilt', {})\n    suffix = km.get('suffix')\n    dkms = km.get('dkms', '')\n    family = set(prebuilt.values())\n    if dkms:\n        family.add(dkms)\n    if suffix:\n        family.update(f'{k}-{suffix}' for k in kernels)\n    literal = set()\n    for entry in prof.get('packages', []):\n        if entry != '{kmod}':\n            literal.update(entry.split('|'))\n    others = sorted(p for p in installed if NV_MODULE.match(p) and p not in family and p not in literal)\n    if others:\n        return [], 'another NVIDIA driver is installed: ' + ', '.join(others) + '; nothing is removed'\n    if dkms and dkms in installed:\n        kmod = [f'{k}-headers' for k in kernels]\n    elif any(p in installed for p in prebuilt.values()):\n        if all(prebuilt.get(k) in installed for k in kernels):\n            kmod = []\n        else:\n            return [], 'an installed prebuilt module does not cover every kernel; nothing is removed'\n    else:\n        candidates = [prebuilt.get(k) or (f'{k}-{suffix}' if suffix else None) for k in kernels]\n        if all(c and c in repo for c in candidates):\n            kmod = candidates\n        else:\n            kmod = ([dkms] if dkms else []) + [f'{k}-headers' for k in kernels]\n    kmod = list(dict.fromkeys(p for p in kmod if p))\n    lacking = [p for p in kmod if p not in repo and p not in installed]\n    if lacking:\n        return [], 'package not available: ' + lacking[0]\n    return kmod, None\n",
+ "by": "opencode:opencode/hy4-flash-free",
+ "tries": [
+  "opencode:opencode/beam-free: opencode failed",
+  "openrouter:nvidia/nemotron-3.5-lightning:free: empty",
+  "opencode:opencode/beam-free: opencode failed",
+  "opencode:opencode/hy4-flash-free: passed"
+ ]
+}

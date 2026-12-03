@@ -1,0 +1,8 @@
+{
+ "id": "load-id-file",
+ "code": "    ids = set()\n    try:\n        text = open(path).read()\n    except OSError:\n        return ids\n    for line in text.splitlines():\n        for tok in line.split('#', 1)[0].split():\n            if re.fullmatch(r'[0-9a-fA-F]{4}', tok):\n                ids.add(tok.lower())\n    return ids\n",
+ "by": "openrouter:nvidia/nemotron-3.5-lightning:free",
+ "tries": [
+  "openrouter:nvidia/nemotron-3.5-lightning:free: passed"
+ ]
+}
