@@ -80,6 +80,7 @@ def collect_facts(fixture=None):
         except OSError:
             chassis = ''
         kernels = live_kernels(root)
+    secureboot = secure_boot(fixture, root)
     repo = parse_repo(read_text(fixture, 'repo.txt', ['pacman', '-Sl']),
                       bool(fixture))
     installed, installed_ver = parse_installed(
@@ -99,7 +100,21 @@ def collect_facts(fixture=None):
     return {'pci': parse_lspci(lspci), 'usb': usb, 'cpu': cpu, 'virt': virt,
             'chassis': chassis, 'kernels': kernels, 'repo': repo,
             'installed': installed, 'installed_ver': installed_ver,
-            'bluetooth': bt}
+            'bluetooth': bt, 'secureboot': secureboot}
+
+
+def secure_boot(fixture, root):
+    if fixture:
+        return read_text(fixture, 'secureboot.txt', []).strip() == '1'
+    try:
+        d = os.path.join(root, 'sys/firmware/efi/efivars')
+        for n in os.listdir(d):
+            if n.startswith('SecureBoot-'):
+                with open(os.path.join(d, n), 'rb') as fh:
+                    return fh.read()[-1:] == b'\x01'
+    except OSError:
+        pass
+    return False
 
 
 def parse_lspci(text):
@@ -191,10 +206,13 @@ def nvidia_branch(dev, ids, free):
     if re.match(r'(TU|GA|AD|GB|GH|GN)\d', name):
         return 'open'
     try:
-        if int(i, 16) >= 0x1E00:
-            return 'open'
+        n = int(i, 16)
     except ValueError:
-        pass
+        return 'nouveau'
+    if n >= 0x1E00:
+        return 'open'
+    if 0x1340 <= n < 0x1E00:      # Maxwell, Pascal, Volta: an id the lists do not know yet still belongs to the 580 branch
+        return '580'
     return 'nouveau'
 
 
@@ -435,6 +453,8 @@ def build_plan(facts, profiles, data_dir, free=False):
         process_profile(state, prof)
     if state['fallback'][0] and 'gpu-nvidia-nouveau' in by_id and 'gpu-nvidia-nouveau' not in out['profiles']:
         process_profile(state, by_id['gpu-nvidia-nouveau'], forced=True)
+    if facts.get('secureboot') and any(i in out['profiles'] for i in ('gpu-nvidia-open', 'gpu-nvidia-580xx')):
+        out['notes'].append('Secure Boot is on: the NVIDIA kernel module is not signed, so it will not load until it is signed or Secure Boot is turned off; the screen falls back to the basic driver')
     return out
 
 

@@ -80,6 +80,48 @@ class Plans(Base):
     def test_unknown_new_id_is_open(self):
         self.check(self.plan("nv_new_unknown"), ["nvidia-open"], ["vulkan-nouveau"])
 
+    def test_generations(self):
+        for m in ("nv_gtx16", "nv_quadro_turing", "nv_rtx30_desktop", "nv_rtx40_desktop", "nv_rtx50_desktop"):
+            self.check(self.plan(m), ["nvidia-open", "nvidia-utils", "egl-wayland"], ["nvidia-580xx-dkms", "vulkan-nouveau", "nvidia-prime"])
+        self.check(self.plan("nv_fermi"), ["vulkan-nouveau"], ["nvidia-open", "nvidia-580xx-dkms"])
+
+    def test_unlisted_pascal_id_is_580_not_nouveau(self):
+        self.check(self.plan("nv_pascal_unlisted"), ["nvidia-580xx-dkms"], ["nvidia-open", "vulkan-nouveau"])
+
+    def test_hybrid_new_generations(self):
+        for m, gpu in (("hybrid_intel_ampere", "vulkan-intel"), ("hybrid_amd_blackwell", "vulkan-radeon")):
+            p = self.plan(m)
+            self.check(p, ["nvidia-open", "nvidia-prime", "switcheroo-control", gpu])
+            self.assertNotIn("hybrid-nvidia-turing", p["profiles"])
+
+    def test_amd_and_intel_generations(self):
+        for m in ("amd_rdna1", "amd_rdna4", "amd_gcn"):
+            self.check(self.plan(m), ["vulkan-radeon", "linux-firmware-amdgpu", "lib32-vulkan-radeon"], ["nvidia-utils", "vulkan-intel"])
+        self.check(self.plan("intel_arc"), ["vulkan-intel", "linux-firmware-intel"], ["nvidia-utils", "vulkan-radeon"])
+
+    def test_unknown_gpu_gets_the_safe_default(self):
+        self.check(self.plan("unknown_gpu"), ["mesa", "vulkan-swrast"], ["nvidia-utils", "nvidia-open", "vulkan-radeon"])
+
+    def test_secure_boot_warns_for_the_nvidia_module(self):
+        self.assertTrue(any("Secure Boot" in n for n in self.plan("nv_turing_desktop", secureboot=True)["notes"]))
+        self.assertFalse(any("Secure Boot" in n for n in self.plan("nv_turing_desktop")["notes"]))
+        self.assertFalse(any("Secure Boot" in n for n in self.plan("amd_desktop", secureboot=True)["notes"]))
+
+    def test_id_lists_are_clean(self):
+        import re
+        seen = {}
+        for n in ("nvidia-580", "nvidia-470", "nvidia-390", "intel-vaapi", "intel-media-sdk"):
+            with open(os.path.join(ROOT, "data/ids", n + ".ids")) as fh:
+                text = fh.read()
+            toks = [t for l in text.splitlines() for t in l.split("#", 1)[0].split()]
+            self.assertTrue(all(re.fullmatch(r"[0-9a-f]{4}", t) for t in toks), n)
+            self.assertEqual(len(toks), len(set(toks)), "duplicates in " + n)
+            seen[n] = set(toks)
+        for a in ("nvidia-580", "nvidia-470", "nvidia-390"):
+            for b in ("nvidia-580", "nvidia-470", "nvidia-390"):
+                if a < b:
+                    self.assertFalse(seen[a] & seen[b], f"{a} and {b} overlap")
+
     def test_pascal_580(self):
         self.check(self.plan("nv_pascal"), ["nvidia-580xx-dkms", "linux-headers", "nvidia-580xx-utils"], ["nvidia-open", "nvidia-utils", "vulkan-nouveau"])
 
