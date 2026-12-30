@@ -2,7 +2,7 @@
 import argparse, json, os, re, shlex, shutil, subprocess, sys, tomllib
 
 DEFAULT_DATA = "/usr/share/sunshine-hwdetect"
-NV_MODULE = re.compile(r"^(nvidia(-lts|-dkms|-open(-lts|-dkms)?|-\d{3}xx-(dkms|utils)|-utils)?|linux[a-z0-9-]*-nvidia(-open|-\d{3}xx)?)$")
+NV_MODULE = re.compile(r"^(nvidia(-lts|-dkms|-open(-lts|-dkms)?|-\d{3}xx-(dkms|utils)|-utils)?|linux(?!-firmware)[a-z0-9-]*-nvidia(-open|-\d{3}xx)?)$")
 LAPTOP_CHASSIS = {"8", "9", "10", "11", "14", "30", "31", "32"}
 
 
@@ -81,6 +81,15 @@ def collect_facts(fixture=None):
             chassis = ''
         kernels = live_kernels(root)
     secureboot = secure_boot(fixture, root)
+    if fixture:
+        loaded = read_text(fixture, 'loaded.txt', []).strip() == '1'
+        enabled = set(read_text(fixture, 'enabled.txt', []).split())
+    else:
+        loaded = os.path.isdir(os.path.join(root, 'sys/module/nvidia'))
+        enabled = set()
+        for line in run(['systemctl', 'list-unit-files', '--state=enabled,static,alias', '--no-legend']).splitlines():
+            if line.split():
+                enabled.add(line.split()[0])
     repo = parse_repo(read_text(fixture, 'repo.txt', ['pacman', '-Sl']),
                       bool(fixture))
     installed, installed_ver = parse_installed(
@@ -100,7 +109,7 @@ def collect_facts(fixture=None):
     return {'pci': parse_lspci(lspci), 'usb': usb, 'cpu': cpu, 'virt': virt,
             'chassis': chassis, 'kernels': kernels, 'repo': repo,
             'installed': installed, 'installed_ver': installed_ver,
-            'bluetooth': bt, 'secureboot': secureboot}
+            'bluetooth': bt, 'secureboot': secureboot, 'nvidia_loaded': loaded, 'enabled': enabled}
 
 
 def secure_boot(fixture, root):
@@ -453,6 +462,15 @@ def build_plan(facts, profiles, data_dir, free=False):
         process_profile(state, prof)
     if state['fallback'][0] and 'gpu-nvidia-nouveau' in by_id and 'gpu-nvidia-nouveau' not in out['profiles']:
         process_profile(state, by_id['gpu-nvidia-nouveau'], forced=True)
+    out['enable'] = []
+    for pid in out['profiles']:
+        prof = by_id[pid]
+        if not any(i['profile'] == pid for i in out['install']):
+            out['enable'] += [u for u in prof.get('services', []) if u not in facts.get('enabled', ()) and u not in out['enable']]
+    for pid in out['profiles']:
+        if pid in ('gpu-nvidia-open', 'gpu-nvidia-580xx') and not any(i['profile'] == pid for i in out['install']):
+            drv = sorted(p for p in state['installed'] if NV_MODULE.match(p) and p != 'nvidia-utils' and not p.endswith('-utils'))
+            out['notes'].append('NVIDIA driver ' + (drv[0] if drv else 'nvidia-utils') + ' is installed' + (' and loaded' if facts.get('nvidia_loaded') else ' (not loaded in the running kernel: restart if it was just installed)'))
     if facts.get('secureboot') and any(i in out['profiles'] for i in ('gpu-nvidia-open', 'gpu-nvidia-580xx')):
         out['notes'].append('Secure Boot is on: the NVIDIA kernel module is not signed, so it will not load until it is signed or Secure Boot is turned off; the screen falls back to the basic driver')
     return out
@@ -468,7 +486,9 @@ def print_plan(plan, as_json=False, stream=sys.stdout):
         print(f"blocked {b['profile']}: {b['reason']}", file=stream)
     for n in plan["notes"]:
         print("note: " + n, file=stream)
-    if not plan["install"]:
+    for u in plan.get("enable", []):
+        print(f"service {u} is not enabled  [optional]", file=stream)
+    if not plan["install"] and not plan["blocked"] and not plan.get("enable"):
         print("up to date", file=stream)
 
 
@@ -687,6 +707,21 @@ def decide(safe, driver, opts):
     return (safe if a in ('', 'y', 'yes') else []), (driver if b in ('y', 'yes') else [])
 
 
+def enable_services(plan, opts):
+    units = plan.get('enable', [])
+    if not units:
+        return 0
+    if opts['dry_run']:
+        print('would run: systemctl enable ' + ' '.join(units))
+        return 0
+    if not opts.get('yes'):
+        if not (sys.stdin.isatty() and sys.stdout.isatty()) or ask('Enable these services? [Y/n] ') not in ('', 'y', 'yes'):
+            return 0
+    for u in units:
+        subprocess.run(['systemctl', 'enable', u], capture_output=True)
+    return 0
+
+
 def run_apply(plan, facts, profiles, opts):
     by_id = {p['id']: p for p in profiles}
 
@@ -704,7 +739,7 @@ def run_apply(plan, facts, profiles, opts):
     safe = [i for i in plan['install'] if i['kind'] == 'safe']
     driver = [i for i in plan['install'] if i['kind'] == 'driver']
     if not plan['install']:
-        return 0
+        return enable_services(plan, opts)
 
     if opts['dry_run']:
         for items in (safe, driver):
