@@ -122,6 +122,41 @@ class Plans(Base):
                 if a < b:
                     self.assertFalse(seen[a] & seen[b], f"{a} and {b} overlap")
 
+    INSTALLED_LAPTOP = ("linux-firmware-nvidia", "nvidia-open-dkms", "nvidia-utils", "nvidia-settings", "libva-nvidia-driver", "opencl-nvidia",
+                        "lib32-nvidia-utils", "lib32-opencl-nvidia", "nvidia-prime", "switcheroo-control", "egl-wayland", "linux-zen-headers",
+                        "garuda-hardware-profile-nvidia")
+
+    def laptop(self, **kw):
+        return self.plan("laptop_1650ti", kernels=("linux-zen",), installed=self.INSTALLED_LAPTOP, **kw)
+
+    def test_firmware_package_is_not_another_driver(self):
+        p = self.laptop(loaded=True)
+        self.assertEqual(p["blocked"], [])
+        self.assertIn("gpu-nvidia-open", p["profiles"])
+        self.assertTrue(any("nvidia-open-dkms is installed and loaded" in n for n in p["notes"]), p["notes"])
+        self.check(p, [], ["nvidia-open", "vulkan-nouveau"])
+
+    def test_installed_not_loaded_says_so(self):
+        self.assertTrue(any("not loaded" in n for n in self.laptop()["notes"]))
+
+    def test_real_laptop_offers_the_disabled_services(self):
+        p = self.laptop(loaded=True)
+        for u in ("nvidia-suspend.service", "nvidia-resume.service", "nvidia-hibernate.service", "switcheroo-control.service"):
+            self.assertIn(u, p["enable"])
+        on = self.laptop(loaded=True, enabled=p["enable"])
+        self.assertEqual(on["enable"], [])
+
+    def test_missing_hybrid_pieces_are_listed(self):
+        inst = tuple(x for x in self.INSTALLED_LAPTOP if x not in ("nvidia-settings", "libva-nvidia-driver", "nvidia-prime"))
+        p = self.plan("laptop_1650ti", kernels=("linux-zen",), installed=inst)
+        self.check(p, ["nvidia-settings", "libva-nvidia-driver", "nvidia-prime"], ["nvidia-open"])
+
+    def test_blocked_never_says_up_to_date(self):
+        d = M.write(os.path.join(self.tmp, "b"), "nv_turing_desktop", installed=("nvidia-580xx-dkms",))
+        out = self.run_tool("plan", "--fixture", d).stdout
+        self.assertIn("blocked", out)
+        self.assertNotIn("up to date", out)
+
     def test_pascal_580(self):
         self.check(self.plan("nv_pascal"), ["nvidia-580xx-dkms", "linux-headers", "nvidia-580xx-utils"], ["nvidia-open", "nvidia-utils", "vulkan-nouveau"])
 

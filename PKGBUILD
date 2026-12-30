@@ -1,6 +1,6 @@
 # Maintainer: Sunshine OS
 pkgname=sunshine-hwdetect
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="Sunshine OS hardware detection: drivers, libraries and firmware for this computer"
 arch=(any)

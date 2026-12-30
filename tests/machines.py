@@ -33,6 +33,8 @@ MACHINES = {
     "amd_gcn": (INTEL, "none", "3", [gpu("1002", "67df", "Ellesmere [Radeon RX 480]", slot="03:00.0")], []),
     "intel_arc": (AMD, "none", "3", [gpu("8086", "56a0", "DG2 [Arc A770]", slot="03:00.0")], []),
     "unknown_gpu": (INTEL, "none", "3", [gpu("1234", "1111", "Bochs VGA", slot="00:02.0")], []),
+    # real device (ids only): Comet Lake UHD + GTX 1650 Ti Mobile (Max-Q), nvidia-open-dkms on linux-zen
+    "laptop_1650ti": (INTEL, "none", "10", [gpu("8086", "9bc4", "CometLake-H GT2 [UHD Graphics]"), gpu("10de", "1f95", "TU117M [GeForce GTX 1650 Ti Mobile]", cls="0302", slot="01:00.0")], []),
     "broadcom_mac": (INTEL, "none", "10", [gpu("8086", "0a2e", "Haswell-ULT"), dev("03:00.0", "0280", "14e4", "43a0")], []),
     "headless_no_gpu": (AMD, "none", "23", [dev("00:00.0", "0600", "1022", "1480")], []),
     "vm_vbox": (INTEL, "oracle", "1", [gpu("80ee", "beef", "VirtualBox Graphics Adapter")], []),
@@ -51,7 +53,7 @@ open-vm-tools qemu-guest-agent spice-vdagent hyperv bluez bluez-utils sof-firmwa
 LIB32 = """lib32-mesa lib32-vulkan-intel lib32-vulkan-radeon lib32-vulkan-nouveau lib32-vulkan-swrast lib32-vulkan-icd-loader lib32-nvidia-utils
 lib32-opencl-nvidia lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx""".split()
 
-def write(d, machine, kernels=("linux",), installed=(), repo=None, multilib=True, drop=(), versions=None, secureboot=False):
+def write(d, machine, kernels=("linux",), installed=(), repo=None, multilib=True, drop=(), versions=None, secureboot=False, loaded=False, enabled=()):
     """Writes a fixture directory. versions = {pkg: repo_version} to fake a repository newer than the installed system."""
     cpu, virt, chassis, pci, usb = MACHINES[machine]
     os.makedirs(d, exist_ok=True)
@@ -59,7 +61,7 @@ def write(d, machine, kernels=("linux",), installed=(), repo=None, multilib=True
     names = [n for n in names if n not in drop]
     have = list(kernels) + list(installed)
     files = {"lspci.txt": pci, "lsusb.txt": usb, "lscpu.txt": ["Architecture:  x86_64", f"Vendor ID:   {cpu}", "Model name:  Fake"],
-             "virt.txt": [virt], "secureboot.txt": ["1" if secureboot else "0"], "chassis.txt": [chassis], "kernels.txt": list(kernels),
+             "virt.txt": [virt], "secureboot.txt": ["1" if secureboot else "0"], "loaded.txt": ["1" if loaded else "0"], "enabled.txt": list(enabled), "chassis.txt": [chassis], "kernels.txt": list(kernels),
              "repo.txt": [f"{n} {(versions or {}).get(n, '1.0-1')}" for n in names], "installed.txt": [f"{n} 1.0-1" for n in have]}
     for f, lines in files.items():
         with open(os.path.join(d, f), "w") as fh:
